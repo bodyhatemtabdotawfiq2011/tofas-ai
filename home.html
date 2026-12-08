@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOFAS Proxy</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #09090f;
+      --panel: #13131f;
+      --panel-2: #1a1a29;
+      --border: #27273a;
+      --text: #f5f5fa;
+      --muted: #9a9ab0;
+      --grad: linear-gradient(135deg, #22d3ee, #818cf8, #c084fc);
+    }
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .icon-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .addr-box {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wrap {
+      max-width: 500px;
+      margin: 26px auto 36px;
+      padding: 0 16px;
+      text-align: center;
+    }
+    .ring {
+      width: 78px;
+      height: 78px;
+      margin: 12px auto 14px;
+      border-radius: 50%;
+      padding: 4px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--grad);
+    }
+    .status {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .go-btn {
+      background: var(--grad);
+      color: #09090f;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .box, .profile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: right;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    select, .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    select { flex: 1; min-width: 0; }
+    .profile { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="icon-btn" id="home-btn" type="button">⌂</button>
+    <button class="icon-btn" id="reload-btn" type="button">↻</button>
+    <div class="addr-box">egy.learning.programming-sc.com</div>
+  </div>
+
+  <div class="wrap">
+    <div class="ring"><div class="ring-inner"><div class="ring-dot"></div></div></div>
+    <div class="status" id="status-txt">جارٍ الاتصال بقناة النقل...</div>
+    <button class="go-btn" id="open-now" type="button">فتح المنصة</button>
+
+    <div class="box">
+      <label for="theme-select" style="font-size:12px;color:var(--muted);">ميكس الألوان (35 ثيم):</label>
+      <div class="row">
+        <select id="theme-select"></select>
+        <button class="btn" id="rand-btn" type="button">عشوائي</button>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div>
+        <div style="font-size:14px;font-weight:700;">Abdelrahman | عبدالرحمن</div>
+        <div style="font-size:12px;color:var(--muted);direction:ltr;text-align:right;">01557391031</div>
+      </div>
+      <button class="btn" id="copy-btn" type="button">نسخ الرقم</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var THEMES = [
+        { name: '1. النيون الكوني', bg: '#09090f', panel: '#13131f', panel2: '#1a1a29', border: '#27273a', grad: 'linear-gradient(135deg,#22d3ee,#818cf8,#c084fc)' },
+        { name: '2. ليالي طوكيو', bg: '#0b0c16', panel: '#151726', panel2: '#1d2033', border: '#2a2e47', grad: 'linear-gradient(135deg,#f43f5e,#ec4899,#8b5cf6)' },
+        { name: '3. أعماق المحيط', bg: '#07131a', panel: '#0e222e', panel2: '#143040', border: '#1e4459', grad: 'linear-gradient(135deg,#06b6d4,#38bdf8,#2dd4bf)' },
+        { name: '4. غابة الزمرد', bg: '#07140e', panel: '#0f2419', panel2: '#163324', border: '#204934', grad: 'linear-gradient(135deg,#10b981,#34d399,#a3e635)' },
+        { name: '5. غروب السايبربانك', bg: '#120914', panel: '#211024', panel2: '#2e1633', border: '#422047', grad: 'linear-gradient(135deg,#fb7185,#f59e0b,#e879f9)' },
+        { name: '6. سماء الشفق', bg: '#0d0b1e', panel: '#181433', panel2: '#221c47', border: '#312863', grad: 'linear-gradient(135deg,#60a5fa,#a78bfa,#f472b6)' },
+        { name: '7. الذهب الملكي', bg: '#0e0c08', panel: '#1b1710', panel2: '#292218', border: '#3d3324', grad: 'linear-gradient(135deg,#f59e0b,#fbbf24,#fde68a)' },
+        { name: '8. النعناع الداكن', bg: '#081412', panel: '#102420', panel2: '#17332e', border: '#224a43', grad: 'linear-gradient(135deg,#2dd4bf,#5eead4,#99f6e4)' },
+        { name: '9. أرجواني منتصف الليل', bg: '#0c0717', panel: '#170e29', panel2: '#22143d', border: '#321e59', grad: 'linear-gradient(135deg,#a855f7,#c084fc,#818cf8)' },
+        { name: '10. الجمر الدافئ', bg: '#140b08', panel: '#24140f', panel2: '#331c15', border: '#4a291f', grad: 'linear-gradient(135deg,#f97316,#fb923c,#facc15)' },
+        { name: '11. أزرق القطب الشمالي', bg: '#08111e', panel: '#101f36', panel2: '#172c4d', border: '#22406e', grad: 'linear-gradient(135deg,#38bdf8,#818cf8,#bae6fd)' },
+        { name: '12. توت الليل', bg: '#140812', panel: '#240f20', panel2: '#33152e', border: '#4a1e43', grad: 'linear-gradient(135deg,#ec4899,#f472b6,#c084fc)' },
+        { name: '13. الماتشا الهادئ', bg: '#0b120c', panel: '#152117', panel2: '#1e3021', border: '#2b4530', grad: 'linear-gradient(135deg,#84cc16,#4ade80,#bbf7d0)' },
+        { name: '14. الفولاذ الأزرق', bg: '#0b0f17', panel: '#131b29', panel2: '#1b263b', border: '#273754', grad: 'linear-gradient(135deg,#3b82f6,#06b6d4,#93c5fd)' },
+        { name: '15. كستنائي رايق', bg: '#140c0a', panel: '#241512', panel2: '#331e19', border: '#4a2b24', grad: 'linear-gradient(135deg,#e11d48,#f97316,#fda4af)' },
+        { name: '16. سحابة اللافندر', bg: '#0e0c18', panel: '#19162b', panel2: '#241f3d', border: '#342d59', grad: 'linear-gradient(135deg,#c4b5fd,#a78bfa,#f0abfc)' },
+        { name: '17. الزيتوني العميق', bg: '#0d110a', panel: '#181f12', panel2: '#222c19', border: '#324024', grad: 'linear-gradient(135deg,#a3e635,#eab308,#bef264)' },
+        { name: '18. الشفق القطبي', bg: '#071217', panel: '#0e2129', panel2: '#15303b', border: '#1f4554', grad: 'linear-gradient(135deg,#34d399,#22d3ee,#818cf8)' },
+        { name: '19. وردي غروب الشمس', bg: '#150a10', panel: '#26121d', panel2: '#361929', border: '#4d243b', grad: 'linear-gradient(135deg,#f472b6,#fb7185,#fdba74)' },
+        { name: '20. نيلي عميق', bg: '#070919', panel: '#0f132e', panel2: '#161c42', border: '#212961', grad: 'linear-gradient(135deg,#6366f1,#3b82f6,#22d3ee)' },
+        { name: '21. الكراميل المحروق', bg: '#120d08', panel: '#21180f', panel2: '#302316', border: '#453220', grad: 'linear-gradient(135deg,#d97706,#f59e0b,#fcd34d)' },
+        { name: '22. أكوا الصباح', bg: '#081518', panel: '#0f252b', panel2: '#16353d', border: '#204c57', grad: 'linear-gradient(135deg,#22d3ee,#67e8f9,#a5f3fc)' },
+        { name: '23. البرقوق الداكن', bg: '#110814', panel: '#1f0f24', panel2: '#2c1533', border: '#401e4a', grad: 'linear-gradient(135deg,#d946ef,#a855f7,#f472b6)' },
+        { name: '24. الأزرق الملكي الداكن', bg: '#070d1c', panel: '#0e1933', panel2: '#152447', border: '#1f3566', grad: 'linear-gradient(135deg,#2563eb,#60a5fa,#38bdf8)' },
+        { name: '25. الليمون والظل', bg: '#101208', panel: '#1c200e', panel2: '#282e14', border: '#3a421d', grad: 'linear-gradient(135deg,#eab308,#a3e635,#fde047)' },
+        { name: '26. المرجان الليلي', bg: '#150a0c', panel: '#261215', panel2: '#36191e', border: '#4d242b', grad: 'linear-gradient(135deg,#fb7185,#f43f5e,#fb923c)' },
+        { name: '27. الرمادي الجرافيتي', bg: '#0d0e11', panel: '#17191f', panel2: '#21242d', border: '#303440', grad: 'linear-gradient(135deg,#94a3b8,#cbd5e1,#60a5fa)' },
+        { name: '28. اليشم الأخضر', bg: '#071411', panel: '#0d241f', panel2: '#13332c', border: '#1c4a40', grad: 'linear-gradient(135deg,#14b8a6,#10b981,#6ee7b7)' },
+        { name: '29. البنفسجي الضبابي', bg: '#0e0b16', panel: '#191426', panel2: '#231c36', border: '#33284f', grad: 'linear-gradient(135deg,#8b5cf6,#ec4899,#38bdf8)' },
+        { name: '30. العنبر الدافئ', bg: '#140e07', panel: '#24190c', panel2: '#332311', border: '#4a3319', grad: 'linear-gradient(135deg,#f59e0b,#ea580c,#fde047)' },
+        { name: '31. أزرق بحر إيجة', bg: '#08121a', panel: '#0f202e', panel2: '#162e42', border: '#20425e', grad: 'linear-gradient(135deg,#0ea5e9,#2dd4bf,#7dd3fc)' },
+        { name: '32. التوت البري الداكن', bg: '#120711', panel: '#210d1f', panel2: '#30132d', border: '#451c41', grad: 'linear-gradient(135deg,#e879f9,#f43f5e,#a855f7)' },
+        { name: '33. الأخضر الصنوبري', bg: '#08120c', panel: '#0f2116', panel2: '#163020', border: '#20452e', grad: 'linear-gradient(135deg,#22c55e,#14b8a6,#86efac)' },
+        { name: '34. الشفق الذهبي', bg: '#140b0e', panel: '#241319', panel2: '#331b23', border: '#4a2733', grad: 'linear-gradient(135deg,#f43f5e,#f59e0b,#fbbf24)' },
+        { name: '35. الفحم والأزرق البارد', bg: '#0a0d12', panel: '#121720', panel2: '#1a212e', border: '#263042', grad: 'linear-gradient(135deg,#38bdf8,#a78bfa,#34d399)' }
+      ];
+
+      var sel = document.getElementById('theme-select');
+      for (var i = 0; i < THEMES.length; i++) {
+        var o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = THEMES[i].name;
+        sel.appendChild(o);
+      }
+
+      function setTheme(idx) {
+        var t = THEMES[idx] || THEMES[0];
+        var r = document.documentElement;
+        r.style.setProperty('--bg', t.bg);
+        r.style.setProperty('--panel', t.panel);
+        r.style.setProperty('--panel-2', t.panel2);
+        r.style.setProperty('--border', t.border);
+        r.style.setProperty('--grad', t.grad);
+        try { localStorage.setItem('tofas_t', String(idx)); } catch (e) {}
+      }
+
+      var saved = 0;
+      try { saved = parseInt(localStorage.getItem('tofas_t') || '0', 10) || 0; } catch (e) {}
+      if (saved < 0 || saved >= THEMES.length) saved = 0;
+      sel.value = String(saved);
+      setTheme(saved);
+
+      sel.onchange = function () { setTheme(parseInt(sel.value, 10) || 0); };
+      document.getElementById('rand-btn').onclick = function () {
+        var n = Math.floor(Math.random() * THEMES.length);
+        sel.value = String(n);
+        setTheme(n);
+      };
+
+      function goPlatform() {
+        window.location.href = '/app';
+      }
+
+      document.getElementById('open-now').onclick = goPlatform;
+      document.getElementById('home-btn').onclick = function () { window.location.href = '/portal'; };
+      document.getElementById('reload-btn').onclick = function () { window.location.reload(); };
+      document.getElementById('copy-btn').onclick = function () {
+        var b = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('01557391031').catch(function () {});
+        b.textContent = 'تم النسخ';
+        setTimeout(function () { b.textContent = 'نسخ الرقم'; }, 1500);
+      };
+
+      setTimeout(goPlatform, 1000);
+    })();
+  </script>
+</body>
+</html>

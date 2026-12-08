@@ -1,0 +1,17 @@
+{
+  "name": "tofas-proxy",
+  "version": "1.0.0",
+  "description": "Reverse proxy with injected question helper",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "http-proxy-middleware": "^3.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
