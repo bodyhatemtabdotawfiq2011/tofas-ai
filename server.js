@@ -28,7 +28,7 @@ app.post('/api/solve', async (req, res) => {
       : (req.body || {});
 
     const question = String(bodyObj.question || '').trim();
-const DEFAULT_GEMINI_KEY = process.env.GEMINI_API_KEY || '';
+    const apiKey = String(bodyObj.apiKey || '').trim() || DEFAULT_GEMINI_KEY;
 
     if (!question) {
       return res.status(400).json({ error: 'لم يتم العثور على نص سؤال واضح في الصفحة.' });
@@ -150,7 +150,7 @@ app.all('*', async (req, res) => {
 
     if (ctype.includes('text/html') || ctype.includes('javascript') || ctype.includes('css') || ctype.includes('json')) {
       let txt = await upstream.text();
-      txt = txt.replace(/https?:\/\/(egy\.)?learning\.programming-sc\.com/gi, 'http://127.0.0.1:' + PORT);
+      txt = txt.replace(/https?:\/\/(egy\.)?learning\.programming-sc\.com/gi, '');
       if (ctype.includes('text/html')) {
         const helperWidget = `
 <div id="tofas-helper-bar" style="position:fixed;bottom:14px;left:14px;z-index:999999;display:flex;gap:8px;align-items:center;font-family:system-ui,-apple-system,sans-serif;direction:rtl;">
@@ -169,7 +169,7 @@ app.all('*', async (req, res) => {
 <script>
 (function(){
   function norm(s) {
-    return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    return String(s || '').toLowerCase().replace(/\\s+/g, ' ').trim();
   }
 
   function pickOptionInPage(pickedText) {
@@ -230,7 +230,7 @@ app.all('*', async (req, res) => {
     bodyEl.textContent = 'جارٍ قراءة السؤال وحله...';
 
     var rawText = (document.body && document.body.innerText) ? document.body.innerText : '';
-    var cleanText = rawText.replace(/حل\s*البوابة/g, '').trim().slice(0, 6000);
+    var cleanText = rawText.replace(/حل\\s*البوابة/g, '').trim().slice(0, 6000);
 
     var savedKey = '';
     try {
@@ -249,10 +249,10 @@ app.all('*', async (req, res) => {
         return;
       }
       var ansText = d.answer || 'لا توجد إجابة.';
-      var selected = pickOptionInPage(d.picked || ansText.split('\n')[0]);
+      var selected = pickOptionInPage(d.picked || ansText.split('\\n')[0]);
       var note = selected
-        ? '\n\n[تم تحديد الاختيار تلقائياً في الصفحة — راجع وتحقق]'
-        : '\n\n[اختر الإجابة المناسبة من الاختيارات وتحقق]';
+        ? '\\n\\n[تم تحديد الاختيار تلقائياً في الصفحة — راجع وتحقق]'
+        : '\\n\\n[اختر الإجابة المناسبة من الاختيارات وتحقق]';
       bodyEl.textContent = ansText + note;
     } catch (e) {
       bodyEl.textContent = 'تعذر الاتصال بالسيرفر.';
@@ -272,7 +272,7 @@ app.all('*', async (req, res) => {
   }
 });
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log('Portal:   http://127.0.0.1:' + PORT + '/portal');
-  console.log('Platform: http://127.0.0.1:' + PORT + '/');
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('Portal:   http://0.0.0.0:' + PORT + '/portal');
+  console.log('Platform: http://0.0.0.0:' + PORT + '/');
 });
